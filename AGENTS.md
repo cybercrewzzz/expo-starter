@@ -39,3 +39,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Project rules (from the React Native app strategy)
+
+- Routes in `src/app` only put screens together; logic, API calls and schemas live in `src/features/<name>`.
+- Server data lives in TanStack Query (keys from `src/api/keys.ts`); Zustand stores hold client state only. Never copy API data into a store.
+- Every API response is parsed with Zod (`parseResponse`); screens see only `ApiError` and show messages from `src/api/messages.ts`.
+- Tokens only in `expo-secure-store`. No secrets in the code or in `EXPO_PUBLIC_` variables.
+- Components read theme roles (`theme.colors.*`, `theme.spacing.*`), never palettes or hex values (ESLint enforces it). New role pairs go into `contrastPairs`.
+- Every control has a `role` and a label; all text goes through `AppText`.
+- Tests next to the code; mock the network at the API client. Run `npm run check` before declaring a task done.
+- OTA updates carry JavaScript fixes only; anything native needs a store build (`docs/releasing.md`).

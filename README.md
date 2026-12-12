@@ -1,56 +1,98 @@
-# Welcome to your Expo app 👋
+# Expo starter (React Native strategy)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A starting point for an iOS and Android app with Expo, built to the
+[Cyber Crewz React Native app strategy](https://learn.cybercrewz.com/mobile/react-native): every folder and file
+here follows one of its rules, and the comments say which.
 
-## Get started
+Built and maintained by the Cyber Crewz team. Last checked against Expo SDK 58 / React Native 0.88 on 13 December 2026.
 
-1. Install dependencies
+## What's inside
+
+| Area         | What you get                                                                                                          | Strategy section                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Setup        | Expo SDK 58, Continuous Native Generation (`android/` and `ios/` are generated, not committed), development builds    | Toolchain and project setup       |
+| Structure    | Routes in `src/app` (Expo Router), logic in `src/features`, one `@/*` alias                                           | Project structure                 |
+| State        | TanStack Query for server data, small Zustand stores for client state                                                 | Architecture and state            |
+| Theme        | Palettes → semantic roles (light and dark) → components; typed `AppTheme` contract; a WCAG contrast test; Unistyles 3 | Theme                             |
+| Environments | `development`, `sit`, `uat`, `production` build profiles and update channels; fingerprint runtime version             | Environments and release channels |
+| Networking   | One axios client, one `ApiError`, Zod checks on every response, user messages from error codes                        | Networking and errors             |
+| Storage      | Tokens in `expo-secure-store`; a fresh install starts signed out                                                      | Local storage and secrets         |
+| Testing      | Jest (`jest-expo`), React Native Testing Library, a Maestro flow on EAS Workflows                                     | Testing                           |
+| CI           | GitHub Actions: typecheck, lint, format, tests, Expo Doctor                                                           | CI/CD and store release           |
+
+## Start
+
+You need Node.js 22.13 or later, an [Expo account](https://expo.dev) and the EAS CLI (`npm install -g eas-cli`).
+
+1. Install and check:
 
    ```bash
    npm install
+   npm run doctor
    ```
 
-2. Start the app
+2. Make it yours. In `app.config.ts` set `APP_NAME`, `BASE_ID` (your bundle / package id) and `SCHEME`. In
+   `src/lib/env.ts` set the API URL of each environment. In `src/theme/palettes/brand.ts` put your brand colours,
+   then run `npm test`: the contrast test tells you if a role needs another shade.
+
+3. Link the EAS project and paste the id into `EAS_PROJECT_ID` in `app.config.ts` (not a secret):
 
    ```bash
-   npx expo start
+   eas init
    ```
 
-In the output, you'll find options to open the app in a
+4. For local development, copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` (on a phone, use your
+   computer's network address, not `localhost`).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+5. Build a development client once, install it, then start Metro:
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+   ```bash
+   eas build --profile development --platform android
+   npm start
+   ```
 
-## Get a fresh project
+   This app has custom native code (Unistyles), so it does not run in Expo Go.
 
-When you're ready, run:
+## Everyday commands
 
-```bash
-npm run reset-project
-```
+| Command                      | What it does                                                              |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `npm start`                  | Metro for your development build                                          |
+| `npm run check`              | Typecheck, lint, format check and tests (what CI runs, minus Expo Doctor) |
+| `npm test`                   | Unit and component tests                                                  |
+| `npm run doctor`             | Expo Doctor: config and dependency versions                               |
+| `npx expo install <package>` | Add a package in the version that matches the SDK                         |
+| `npx expo install --fix`     | Bring every package back in line after an SDK upgrade                     |
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Environments
 
-### Other setup steps
+| Git branch                     | Environment | Build profile | Update channel |
+| ------------------------------ | ----------- | ------------- | -------------- |
+| `feature/*`                    | local       | `development` | none           |
+| `dev`                          | SIT         | `sit`         | `sit`          |
+| `release/vX.Y.Z`               | UAT         | `uat`         | `uat`          |
+| `main` or `production`, tagged | production  | `production`  | `production`   |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Each environment has its own app name, scheme and bundle id, so they install next to each other. The app chooses
+its API from its update channel at run time (`src/lib/env.ts`), so the same over-the-air update can be tested on
+`uat` and then published to `production`. Secrets never go in the app: anything with `EXPO_PUBLIC_` is readable in
+the bundle; build-time secrets go in EAS environment variables with secret visibility.
 
-## Learn more
+How to ship a store release or an over-the-air fix: [docs/releasing.md](docs/releasing.md). How to use the theme:
+[docs/theme.md](docs/theme.md).
 
-To learn more about developing your project with Expo, look at the following resources:
+## End-to-end tests
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+`.maestro/sign-in.yaml` signs in on the UAT API with a test account, checks the home screen and signs out. EAS
+Workflows runs it on pull requests into `release/*` (`.eas/workflows/e2e-test-android.yml`). Give it a test
+account through your CI secrets (`E2E_EMAIL`, `E2E_PASSWORD`), never a real user's.
 
-## Join the community
+## Backend contract
 
-Join our community of developers creating universal apps.
+The screens expect `POST /auth/login` and `POST /auth/refresh` (both return `{ accessToken, refreshToken }`) and
+`GET /me` (`{ id, name, email }`). Error bodies may carry `message` and `fields`. Change the schemas in
+`src/features/*/api.ts` and `src/api/errors.ts` to match your API.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Changelog and versions
+
+Versions follow SemVer from the release tag; see [CHANGELOG.md](CHANGELOG.md).
