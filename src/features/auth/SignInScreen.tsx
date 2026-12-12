@@ -51,6 +51,7 @@ export function SignInScreen() {
       ) : null}
       <Button
         label="Sign in"
+        testID="sign-in-submit"
         onPress={() => mutation.mutate()}
         loading={mutation.isPending}
         disabled={!email || !password}

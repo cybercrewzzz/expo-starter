@@ -1,0 +1,18 @@
+# The main flow: sign in, see the home screen, sign out.
+# Runs against the UAT API, so it needs a test account there. Never a real user's account:
+# pass the values from your CI secrets, e.g. maestro test -e E2E_EMAIL=... -e E2E_PASSWORD=...
+appId: com.example.expostarter.uat
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'Sign in'
+- tapOn: 'Email'
+- inputText: ${E2E_EMAIL}
+- tapOn: 'Password'
+- inputText: ${E2E_PASSWORD}
+- tapOn:
+    id: 'sign-in-submit'
+- assertVisible: 'Welcome back.*'
+- tapOn: 'Settings'
+- tapOn: 'Sign out'
+- assertVisible: 'Sign in'

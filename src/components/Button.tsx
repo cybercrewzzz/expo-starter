@@ -11,6 +11,8 @@ export interface ButtonProps {
   hint?: string;
   /** For a button that is one choice among several (announced as selected). */
   selected?: boolean;
+  /** Stable id for end-to-end tests (Maestro `tapOn: { id }`). */
+  testID?: string;
 }
 
 /**
@@ -25,6 +27,7 @@ export function Button({
   loading = false,
   hint,
   selected,
+  testID,
 }: ButtonProps) {
   const { theme } = useUnistyles();
   const inactive = disabled || loading;
@@ -33,6 +36,7 @@ export function Button({
   return (
     <Pressable
       role="button"
+      testID={testID}
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ disabled: inactive, busy: loading, selected }}

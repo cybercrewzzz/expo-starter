@@ -1,0 +1,22 @@
+# End-to-end tests with Maestro on EAS Workflows, for pull requests into a release branch.
+# Builds the `e2e` profile (an APK on the uat channel, no signing credentials), then runs the flows.
+# Run by hand: eas workflow:run .eas/workflows/e2e-test-android.yml
+name: e2e-test-android
+
+on:
+  pull_request:
+    branches: ['release/*']
+
+jobs:
+  build_android_for_e2e:
+    type: build
+    params:
+      platform: android
+      profile: e2e
+
+  maestro_test:
+    needs: [build_android_for_e2e]
+    type: maestro
+    params:
+      build_id: ${{ needs.build_android_for_e2e.outputs.build_id }}
+      flow_path: ['.maestro/sign-in.yaml']
