@@ -17,7 +17,15 @@ export interface ButtonProps {
  * A button screen readers can name: role, label and state are always set. The minimum height
  * keeps the touch target at 48 dp or more (Android's minimum; iOS asks for 44 pt).
  */
-export function Button({ label, onPress, variant = 'primary', disabled = false, loading = false, hint, selected }: ButtonProps) {
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+  loading = false,
+  hint,
+  selected,
+}: ButtonProps) {
   const { theme } = useUnistyles();
   const inactive = disabled || loading;
   styles.useVariants({ variant, inactive });

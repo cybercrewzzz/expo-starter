@@ -26,9 +26,7 @@ export const queryClient = createQueryClient();
  * and when the app returns to the foreground (its React Native guide). Call once; returns cleanup.
  */
 export function connectReactNativeEvents(): () => void {
-  onlineManager.setEventListener((setOnline) =>
-    NetInfo.addEventListener((state) => setOnline(!!state.isConnected)),
-  );
+  onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((state) => setOnline(!!state.isConnected)));
   const subscription = AppState.addEventListener('change', (status) => {
     if (Platform.OS !== 'web') focusManager.setFocused(status === 'active');
   });

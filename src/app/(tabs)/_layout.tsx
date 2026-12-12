@@ -4,7 +4,9 @@ import { useUnistyles } from 'react-native-unistyles';
 
 function tabIcon(source: ImageSourcePropType) {
   return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Image source={source} style={{ width: size, height: size, tintColor: color }} accessibilityIgnoresInvertColors />;
+    return (
+      <Image source={source} style={{ width: size, height: size, tintColor: color }} accessibilityIgnoresInvertColors />
+    );
   };
 }
 

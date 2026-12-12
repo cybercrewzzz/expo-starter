@@ -11,6 +11,7 @@ import { toApiError } from './errors';
  * refresh queue: when several requests get a 401 at once, only one refresh call is made and the
  * others wait for it. Every error leaves this file as an ApiError.
  */
+// eslint-disable-next-line import/no-named-as-default-member -- axios.create is the documented API
 export const api = axios.create({ timeout: 15_000, headers: { 'Content-Type': 'application/json' } });
 
 const TokenPairSchema = z.object({ accessToken: z.string().min(1), refreshToken: z.string().min(1) });
