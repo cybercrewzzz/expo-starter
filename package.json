@@ -1,9 +1,10 @@
 {
   "name": "expo-starter",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
     "@expo/ui": "~58.1.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/netinfo": "12.0.1",
     "@tanstack/react-query": "^5.108.7",
     "axios": "^1.22.0",
@@ -49,11 +50,27 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "lint": "expo lint"
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "doctor": "npx expo-doctor",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo",
+    "setupFiles": [
+      "react-native-unistyles/mocks",
+      "./src/theme/unistyles.ts"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/.maestro/"
+    ]
+  }
 }
