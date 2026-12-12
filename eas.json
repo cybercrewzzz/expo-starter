@@ -1,0 +1,44 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "env": { "APP_ENV": "development" }
+    },
+    "sit": {
+      "distribution": "internal",
+      "environment": "preview",
+      "channel": "sit",
+      "env": { "APP_ENV": "sit" }
+    },
+    "uat": {
+      "distribution": "internal",
+      "environment": "preview",
+      "channel": "uat",
+      "env": { "APP_ENV": "uat" }
+    },
+    "production": {
+      "environment": "production",
+      "channel": "production",
+      "autoIncrement": true,
+      "env": { "APP_ENV": "production" }
+    },
+    "e2e": {
+      "withoutCredentials": true,
+      "distribution": "internal",
+      "environment": "preview",
+      "channel": "uat",
+      "env": { "APP_ENV": "uat" },
+      "ios": { "simulator": true },
+      "android": { "buildType": "apk" }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
